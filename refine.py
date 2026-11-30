@@ -24,7 +24,7 @@ from config import (
     get_api_key,
 )
 from daily_note_writer import get_daily_note_path, write_daily_note
-from refinement_prompt import SYSTEM_PROMPT
+from refinement_prompt import build_system_prompt
 from transcribe import extract_timestamp
 
 REFINED_LEDGER = TRANSCRIPTS_DIR / ".refined_ledger.json"
@@ -154,7 +154,7 @@ def _call_claude_api(
     payload = {
         "model": CLAUDE_MODEL,
         "max_tokens": max_tokens,
-        "system": SYSTEM_PROMPT,
+        "system": build_system_prompt(),
         "messages": [{"role": "user", "content": user_message}],
     }
 

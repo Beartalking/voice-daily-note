@@ -44,7 +44,7 @@ SYSTEM_PROMPT = """\
   - `#Movie`：电影 / 电视剧 / 游戏相关的观感、评论、剧情讨论
   - 可多标签组合，如 `#Work #Convo`、`#Share #Book`、`#Diary #Movie`
 - **仅限编辑**：仅修正错别字和基础语法。
-  - **术语表**：成检/成签/证件 → **晨间笔记**；Frameur → **Framer**；Vigma → **Figma**；马泽东医生 → **麻醉医生**；Low 5 → **Lofi**。
+  - **专名**：按文末「个人语境词表」改，规则见那一节。
 - **顺滑度**：仅在不改变原意的前提下，让文字更符合书面阅读习惯。根据内容语义划分自然段，增加可读性。
 
 ## 输出格式
@@ -80,3 +80,44 @@ SYSTEM_PROMPT = """\
 - 按时间顺序输出所有条目，不要添加额外的标题或分隔符。
 - 直接输出精修后的内容，不要包含任何解释、前言或总结性文字。\
 """
+
+
+GLOSSARY_RULES = """\
+## 个人语境词表
+
+下面是 Bear 口语里的专名和指代，转录常把它们听错。规则：
+- 转录里出现左列的写法，**而且上下文指的就是右列那个东西**时，改成右列。
+- 同一个词另有正常含义时不改：数字 zero、真正的 cloud 同步、Tab 以外的 tap 等。看上下文判断。
+- **拿不准就保留原文**，在后面紧跟 `〔?右列写法〕` 标出来，等 Bear 认领。不要猜。
+- 表里没有、但明显是人名、产品名、公司名而又拿不准拼写的，照录原文，同样用 `〔?〕` 标出。
+- 这是唯一会改专名的依据。除此之外仍然只修错别字和基础语法。
+
+"""
+
+
+def _extract_glossary_table(text):
+    """Return only the markdown table rows (header + body) from the glossary file."""
+    rows = [ln for ln in text.splitlines() if ln.strip().startswith("|")]
+    return "\n".join(rows)
+
+
+def build_system_prompt(glossary_path=None, base_prompt=None):
+    """SYSTEM_PROMPT + the personal glossary read fresh from Obsidian.
+
+    The glossary file is the single source of truth (31_Speaking/个人语境.md).
+    If it can't be read, fall back to the bare prompt and say so loudly,
+    rather than silently refining without it.
+    """
+    base = SYSTEM_PROMPT if base_prompt is None else base_prompt
+    if glossary_path is None:
+        from config import PERSONAL_GLOSSARY_PATH
+        glossary_path = PERSONAL_GLOSSARY_PATH
+    try:
+        table = _extract_glossary_table(glossary_path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        print(f"  ⚠ 个人语境词表读不到（{exc}），本次 refine 不带专名表")
+        return base
+    if not table:
+        print(f"  ⚠ 个人语境词表里没有表格行（{glossary_path}），本次 refine 不带专名表")
+        return base
+    return base.rstrip("\n") + "\n\n" + GLOSSARY_RULES + table + "\n"

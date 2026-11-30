@@ -1,5 +1,14 @@
 # Voice Daily Note — Project Plan
 
+## 2026-11-30：refine 接上个人语境词表
+
+- 问题：语音日记里 zero 一直没改成 Xero。refine 用的是 `refinement_prompt.py` 里写死的 5 词术语表，`31_Speaking/个人语境.md`（speaking / 字幕在用，第一行就是 zero → Xero）从来没被读过，两张表各管各的。
+- 改法：5 个词并进 `个人语境.md`，代码里的术语表删掉。`refinement_prompt.build_system_prompt()` 每次运行现读那张表（只取表格行），附一段规则：上下文对得上才改，数字 zero、真 cloud 这类不改，拿不准就留原文加 `〔?写法〕`。`refine.py`（录音）和 `text_inbox.py`（文字口述）都走它。路径在 `config.PERSONAL_GLOSSARY_PATH`，读不到就打 ⚠ 退回不带表的 prompt。
+- 测试：`test_glossary_prompt.py` 6 条。实测一句「在 zero 工作……用 Vigma……zero bug」→ Xero、Figma 改了，zero bug 没动。
+- 已知：`test_share_skip_title.py` 改前就是 3 failed，与此无关，没修。
+- 下一步（待 Bear）：转写阶段给 whisper / Buzz 加 initial prompt，先拿几条旧录音 A/B 再定。
+- 未提交。
+
 ## Overview
 
 One-command pipeline that turns voice memos and captured text into polished daily

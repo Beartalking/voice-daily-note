@@ -38,6 +38,16 @@ TEXT_INBOX_DIR = Path(
     )
 )
 TEXT_INBOX_LEDGER = BASE_DIR / ".text_inbox_ledger.json"
+
+# ── Personal glossary（单一真源，2026-11-30 起 refine 每次读）──────────
+# Bear 口语专名表（zero → Xero 等）。speaking / 字幕 / 日记 refine 共用这一张，
+# 别在代码里另写术语表。launchd 能读 Obsidian iCloud 容器（同 TEXT_INBOX_DIR）。
+PERSONAL_GLOSSARY_PATH = Path(
+    os.environ.get(
+        "PERSONAL_GLOSSARY_PATH",
+        "/Users/bearliu/Library/Mobile Documents/iCloud~md~obsidian/Documents/Bear Vault/31_Speaking/个人语境.md",
+    )
+)
 # Lives next to the ledger on local disk, not in the iCloud inbox: flock on a
 # synced path is unreliable, and the lock only needs to be seen by processes on
 # this machine.

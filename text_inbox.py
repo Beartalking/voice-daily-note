@@ -37,6 +37,7 @@ from config import (
 from daily_note_writer import get_daily_note_path, write_daily_note
 from run_lock import exclusive_lock
 from text_inbox_prompt import SYSTEM_PROMPT
+from refinement_prompt import build_system_prompt
 
 PROCESSED_DIR = TEXT_INBOX_DIR / "processed"
 
@@ -108,7 +109,7 @@ def _call_claude(api_key, text):
     payload = {
         "model": CLAUDE_MODEL,
         "max_tokens": 4096,
-        "system": SYSTEM_PROMPT,
+        "system": build_system_prompt(base_prompt=SYSTEM_PROMPT),
         "messages": [{"role": "user", "content": text}],
     }
 
