@@ -136,7 +136,7 @@ def _estimate_max_tokens(text: str) -> int:
     # Rough estimate: 1 Chinese character ~ 1.5 tokens, 1 English word ~ 1 token
     char_count = len(text)
     estimated_tokens = int(char_count * TOKEN_MULTIPLIER)
-    return max(MIN_MAX_TOKENS, estimated_tokens)
+    return min(64000, max(MIN_MAX_TOKENS, estimated_tokens))
 
 
 def _call_claude_api(

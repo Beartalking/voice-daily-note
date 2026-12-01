@@ -84,11 +84,11 @@ AUDIO_EXTENSIONS = {".wav", ".m4a", ".mp3"}
 BUZZ_TIMEOUT = 120  # 2 minutes per file; falls back to Whisper on timeout
 
 # ── Claude API ───────────────────────────────────────────────────────
-CLAUDE_MODEL = "claude-sonnet-4-5-20250929"
+CLAUDE_MODEL = "claude-sonnet-5-5"  # 2026-12-02: sonnet-4-5-20250929 retired 2026-11-30
 ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages"
 ANTHROPIC_API_VERSION = "2023-06-01"
-MIN_MAX_TOKENS = 4096
-TOKEN_MULTIPLIER = 1.2
+MIN_MAX_TOKENS = 8192
+TOKEN_MULTIPLIER = 3.0  # 2026-12-02: sonnet-5-5 用到约 2 token/汉字，1.2 倍把 12-01 的日记截断了
 MAX_RETRIES = 3
 RETRY_BASE_DELAY = 2  # seconds
 
